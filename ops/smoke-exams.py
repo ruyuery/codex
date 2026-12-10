@@ -21,6 +21,14 @@ def api(path, method="GET", data=None):
 
 
 assert 'id="examMenu"' in request("/")
+assert 'href="/materials/"' in request("/")
+assert 'id="checklist"' in request("/materials/")
+assert 'function showCompare' in request("/materials/materials.js?v=1")
+assert '.catalog-grid' in request("/materials/materials.css?v=1")
+for asset in ("room.webp", "collection.webp"):
+    with opener.open(ORIGIN + "/materials/" + asset, timeout=10) as response:
+        prefix = response.read(12)
+        assert prefix.startswith(b"RIFF") and prefix[8:] == b"WEBP"
 assert 'id="examStart"' in request("/")
 assert "function bindExamMode" in request("/exam-mode.js?v=1")
 catalog = api("exams")

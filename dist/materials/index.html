@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="装修选材工具，按空间筛选软装和硬装，收藏候选、比选和计算预算。">
+  <title>居材集 · 装修选材</title>
+  <link rel="stylesheet" href="/materials/materials.css?v=1">
+  <script defer src="/materials/materials.js?v=1"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/materials/" aria-label="居材集首页"><span class="mark" aria-hidden="true">▰</span>居材集</a>
+      <nav aria-label="功能导航">
+        <button type="button" data-view="catalog" aria-current="page">材料目录</button>
+        <button type="button" data-view="list">我的清单 <span id="list-count" hidden></span></button>
+      </nav>
+      <button class="primary top-add" id="add" type="button">＋ 添加材料</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="label">装修选材</p>
+        <h1 id="title">家的选材清单</h1>
+        <p class="hero-description">从墙地面到家具布艺，按空间整理候选，比较规格和报价，再确认采购。</p>
+        <button class="hero-action" id="browse" type="button">浏览材料 <span aria-hidden="true">↓</span></button>
+      </div>
+      <img class="hero-image" src="/materials/room.webp" alt="暖木色客厅中的亚麻沙发、木饰面和石材茶几" width="1120" height="740">
+    </section>
+    <section id="catalog" class="workspace" aria-labelledby="catalog-title">
+      <div class="heading">
+        <div><h2 id="catalog-title">材料目录</h2><p>示例图片和价格仅供选材、预算参考。</p></div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="搜索名称、材质或规格" aria-label="搜索材料"></label>
+      </div>
+      <div class="layout">
+        <aside class="filters" aria-label="材料筛选">
+          <div class="filter-group"><h3>装饰类型</h3><div class="pills" id="types"></div></div>
+          <div class="filter-group"><h3>使用空间</h3><div class="pills" id="rooms"></div></div>
+          <label class="filter-group" for="category"><h3>材料分类</h3></label>
+          <select id="category" aria-label="材料分类"></select>
+        </aside>
+        <div>
+          <div class="catalog-tools"><p id="count" aria-live="polite"></p><button class="plain" id="clear" type="button" hidden>清空筛选</button></div>
+          <div class="catalog-grid" id="cards"></div>
+          <p class="empty" id="empty-catalog" hidden>没有符合条件的材料，可以调整筛选或添加自己的材料。</p>
+        </div>
+      </div>
+    </section>
+    <section id="checklist" class="workspace" aria-labelledby="checklist-title" hidden>
+      <div class="heading">
+        <div><h2 id="checklist-title">我的清单</h2><p>材料记录保存在当前浏览器。</p></div>
+        <button class="secondary" id="export" type="button">导出清单</button>
+      </div>
+      <div class="stats">
+        <div><span>候选材料</span><strong id="candidate-count">0</strong></div>
+        <div><span>已选硬装</span><strong id="hard-total">¥0</strong></div>
+        <div><span>已选软装</span><strong id="soft-total">¥0</strong></div>
+        <div><span>已选合计</span><strong id="grand-total">¥0</strong></div>
+      </div>
+      <ul class="checklist" id="rows"></ul>
+      <p class="empty" id="empty-list" hidden>清单还是空的。可以在材料目录收藏候选，或添加自己的报价。</p>
+    </section>
+  </main>
+  <footer class="wrap footer"><a href="/">← 京考手账</a></footer>
+  <div id="compare-bar" class="compare-bar" hidden>
+    <span id="compare-count"></span>
+    <button class="plain" id="clear-compare" type="button">清空</button>
+    <button class="primary" id="open-compare" type="button">对比材料</button>
+  </div>
+  <p class="toast" id="notice" role="status" hidden></p>
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <form id="item-form">
+      <div class="dialog-head"><h2 id="item-title">添加材料</h2><button class="icon close-item" type="button" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label class="wide">名称 <input name="name" required maxlength="70" placeholder="例如：客厅浅橡木地板"></label>
+        <label>装饰类型 <select name="type" required><option value="hard">硬装</option><option value="soft">软装</option></select></label>
+        <label>材料分类 <select name="category" required></select></label>
+        <label>使用空间 <select name="room" required></select></label>
+        <label>计价单位 <select name="unit" required></select></label>
+        <label>单价（元） <input name="price" type="number" required min="0" max="1000000" step=".01"></label>
+        <label>数量 <input name="quantity" type="number" required min=".01" max="10000" step=".01"></label>
+        <label class="wide">规格 / 品牌 <input name="spec" maxlength="100" placeholder="型号、尺寸、色号等"></label>
+        <label class="wide">商品链接 <input name="url" type="url" maxlength="500" placeholder="https://…"></label>
+        <label class="wide">备注 <textarea name="notes" rows="2" maxlength="300" placeholder="安装费、交付时间或询价记录"></textarea></label>
+      </div>
+      <p id="edit-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="secondary close-item">取消</button><button class="primary" type="submit">保存材料</button></div>
+    </form>
+  </dialog>
+  <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="comparison-title">
+    <div class="dialog-head"><h2 id="comparison-title">材料对比</h2><form method="dialog"><button class="icon" aria-label="关闭">×</button></form></div>
+    <div class="table-scroll" id="comparison"></div>
+  </dialog>
+</body>
+</html>
