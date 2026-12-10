@@ -3,6 +3,7 @@ import json
 from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.request import HTTPCookieProcessor, Request, build_opener
+from urllib.error import HTTPError
 
 
 ORIGIN = "http://127.0.0.1:8088"
@@ -29,6 +30,22 @@ assert 'function showCompare' in request("/materials/materials.js?v=1")
 assert 'function renderPlan' in request("/materials/materials.js?v=2")
 assert 'const applianceItems' in request("/materials/selection-data.js?v=1")
 assert '.catalog-grid' in request("/materials/materials.css?v=1")
+assert 'id="appliances"' in request("/materials/")
+assert 'id="api-help"' in request("/materials/")
+assert 'function bindApplianceSearch' in request("/materials/appliance-search.js?v=1")
+products = api("products/status")
+assert set(products["platforms"]) == {"jd", "taobao"}
+assert all(isinstance(value["configured"], bool) for value in products["platforms"].values())
+try:
+    api("products/search?min=1000&max=500")
+    raise AssertionError("Reversed product budget should be rejected")
+except HTTPError as error:
+    assert error.code == 400
+if not any(value["configured"] for value in products["platforms"].values()):
+    result = api("products/search?category=%E5%86%B0%E7%AE%B1&min=1000&max=5000")
+    assert result["items"] == []
+    assert all(provider["status"] == "unconfigured" for provider in result["providers"].values())
+    assert result["links"]["jd"].startswith("https://search.jd.com/")
 for asset in ("room.webp", "collection.webp"):
     with opener.open(ORIGIN + "/materials/" + asset, timeout=10) as response:
         prefix = response.read(12)

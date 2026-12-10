@@ -8,6 +8,7 @@ User=jingkao
 Group=jingkao
 WorkingDirectory=/opt/jingkao-api
 EnvironmentFile=/etc/jingkao-api.env
+EnvironmentFile=-/etc/jingkao-products.env
 ExecStart=/usr/bin/python3 /opt/jingkao-api/app.py
 Restart=always
 RestartSec=3
@@ -19,4 +20,3 @@ ReadWritePaths=/var/lib/jingkao
 
 [Install]
 WantedBy=multi-user.target
-

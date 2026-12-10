@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="装修选材工具，按空间筛选软装和硬装，收藏候选、比选和计算预算。">
+  <meta name="description" content="按品类和预算挑选家电，记录候选报价、对比选型和安排装修采购计划。">
   <title>居材集 · 装修采购计划</title>
-  <link rel="stylesheet" href="/materials/materials.css?v=2">
+  <link rel="stylesheet" href="/materials/materials.css?v=3">
   <script defer src="/materials/selection-data.js?v=1"></script>
-  <script defer src="/materials/materials.js?v=2"></script>
+  <script defer src="/materials/appliance-search.js?v=1"></script>
+  <script defer src="/materials/materials.js?v=3"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="/materials/" aria-label="居材集首页"><span class="mark" aria-hidden="true">▰</span>居材集</a>
       <nav aria-label="功能导航">
+        <button type="button" data-view="appliances" aria-current="page">选家电</button>
         <button type="button" data-view="plan">装修计划</button>
-        <button type="button" data-view="catalog" aria-current="page">材料目录</button>
+        <button type="button" data-view="catalog">材料目录</button>
         <button type="button" data-view="list">我的清单 <span id="list-count" hidden></span></button>
       </nav>
       <button class="primary top-add" id="add" type="button">＋ 添加材料</button>
@@ -25,14 +27,34 @@
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
       <div class="hero-copy">
-        <p class="label">装修选材</p>
-        <h1 id="title"><span>为新家，</span><span>逐项准备</span></h1>
-        <p class="hero-description">把硬装、软装和家电排进计划，从选型到安装，一项一项确定下来。</p>
-        <button class="hero-action" id="browse" type="button">浏览材料 <span aria-hidden="true">↓</span></button>
+        <p class="label">居材集 · 家电选购</p>
+        <h1 id="title"><span>选好家电，</span><span>再装理想家</span></h1>
+        <p class="hero-description">从品类、预算和安装条件出发，把心仪型号收进清单，慢慢比较。</p>
+        <button class="hero-action" id="browse" type="button">开始选家电 <span aria-hidden="true">↓</span></button>
       </div>
       <img class="hero-image" src="/materials/room.webp" alt="暖木色客厅中的亚麻沙发、木饰面和石材茶几" width="1120" height="740">
     </section>
-    <section id="planner" class="workspace" aria-labelledby="planner-title">
+    <section id="appliances" class="workspace" aria-labelledby="appliance-title">
+      <div class="heading"><div><p class="eyebrow">APPLIANCE FINDER</p><h2 id="appliance-title">这次，先选哪一件？</h2><p>选一个品类，填入预算，再查找适合新家的型号。</p></div><button id="api-help-open" type="button" class="secondary">商品接口申请指南 ↗</button></div>
+      <div id="appliance-categories" class="appliance-categories" aria-label="选择家电品类"></div>
+      <div class="appliance-tip"><div><strong id="appliance-tip-title"></strong><p id="appliance-tip"></p></div><button id="appliance-guide" type="button" class="plain">选型要点 ↗</button></div>
+      <form id="product-form" class="product-form">
+        <label class="product-keyword">品牌 / 型号 / 需求<input name="q" id="product-keyword" type="search" maxlength="80" placeholder="例如 海尔 零嵌 500L"></label>
+        <fieldset class="product-budget"><legend>单台预算（元）</legend><div><input name="min" aria-label="最低预算" type="number" min="0" max="1000000" step=".01" placeholder="最低"><span>—</span><input name="max" aria-label="最高预算" type="number" min="0" max="1000000" step=".01" placeholder="最高"></div></fieldset>
+        <label>商品平台<select name="platform" id="product-platform"><option value="all">淘宝 + 京东</option><option value="jd">京东</option><option value="taobao">淘宝 / 天猫</option></select></label>
+        <label>站内结果排序<select name="sort"><option value="relevance">综合排序</option><option value="price_asc">价格从低到高</option><option value="price_desc">价格从高到低</option></select></label>
+        <button class="primary" id="product-submit" type="submit">查找商品</button>
+      </form>
+      <p class="form-error" id="product-error" role="alert"></p>
+      <div id="product-connections" class="connection-chips" aria-live="polite"></div>
+      <div class="platform-fallback"><div><strong>也可以去平台选购</strong><p>链接携带品类和关键词。打开后在平台设置预算；选好后可粘贴链接加入清单。</p><span id="product-budget-summary" class="muted"></span></div><div class="platform-links"><a id="jd-search-link" class="secondary" target="_blank" rel="noopener noreferrer" href="https://search.jd.com/">去京东搜索 ↗</a><a id="taobao-search-link" class="secondary" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/">去淘宝搜索 ↗</a><button type="button" id="product-manual-add" class="plain">手动记录商品</button></div></div>
+      <div class="product-result-heading"><h3>站内商品结果</h3><p id="product-summary" role="status"></p></div>
+      <p class="muted product-price-note">站内展示联盟接口可返回的商品，范围不覆盖平台全量商品。接口报价可能与结算价不同，补贴、优惠券和安装费以商品页为准。每次查找按需更新，相同条件缓存 30 秒。</p>
+      <div id="product-results" class="product-results" aria-busy="false"></div>
+      <div id="product-empty" class="product-empty"><span aria-hidden="true">⌕</span><h3>先确定品类，再找到心仪型号</h3><p>正在检查商品接口连接状态。</p></div>
+      <div class="product-pagination"><button class="secondary" id="product-prev" type="button" disabled>上一页</button><span id="product-page">第 1 页</span><button class="secondary" id="product-next" type="button" disabled>下一页</button></div>
+    </section>
+    <section id="planner" class="workspace" aria-labelledby="planner-title" hidden>
       <div class="heading">
         <div><h2 id="planner-title">装修采购计划</h2><p>按施工阶段安排选型与采购，日期可按实际工期调整。</p></div>
         <div class="plan-actions"><button type="button" class="secondary" id="export-plan">导出计划</button><button type="button" class="primary" id="add-task">＋ 添加待办</button></div>
@@ -55,7 +77,7 @@
       <div class="plan-list" id="plan-list"></div>
       <p class="empty" id="plan-empty"></p>
     </section>
-    <section id="catalog" class="workspace" aria-labelledby="catalog-title">
+    <section id="catalog" class="workspace" aria-labelledby="catalog-title" hidden>
       <div class="heading">
         <div><h2 id="catalog-title">材料与家电</h2><p>选型资料附来源；示意图和原有材料示例价仅供参考，家电报价由你填写。</p></div>
         <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="搜索名称、材质或规格" aria-label="搜索材料"></label>
@@ -140,6 +162,18 @@
   <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="comparison-title">
     <div class="dialog-head"><h2 id="comparison-title">材料对比</h2><form method="dialog"><button class="icon" aria-label="关闭">×</button></form></div>
     <div class="table-scroll" id="comparison"></div>
+  </dialog>
+  <dialog id="api-help" class="guide-dialog" aria-labelledby="api-help-title">
+    <div class="dialog-head"><h2 id="api-help-title">开通站内商品查询</h2><form method="dialog"><button class="icon" aria-label="关闭">×</button></form></div>
+    <p class="guide-text">需要申请的是开发者应用的商品查询权限。普通买家登录账号不能直接作为接口凭据。是否开放个人申请、资质和额度要求，请以平台控制台当前审核规则为准。</p>
+    <h3>淘宝 / 天猫</h3>
+    <ol class="guide-points"><li>登录<a href="https://pub.alimama.com/" target="_blank" rel="noopener noreferrer">淘宝联盟 / 阿里妈妈</a>，按要求完成账号、媒体和推广位登记。</li><li>进入<a href="https://open.taobao.com/" target="_blank" rel="noopener noreferrer">淘宝开放平台</a>，按符合资质的应用类型创建应用，申请淘宝客物料搜索权限。</li><li>核对接口 <code>taobao.tbk.dg.material.optional.upgrade</code> 的权限、场景和可用物料 ID，取得 AppKey、AppSecret 和推广位 Adzone ID。<a href="https://developer.alibaba.com/docs/api.htm?apiId=64759" target="_blank" rel="noopener noreferrer">查看官方接口文档 ↗</a></li></ol>
+    <h3>京东</h3>
+    <ol class="guide-points"><li>登录<a href="https://union.jd.com/" target="_blank" rel="noopener noreferrer">京东联盟</a>，完成控制台要求的身份与媒体登记。</li><li>在<a href="https://union.jd.com/openplatform" target="_blank" rel="noopener noreferrer">联盟开放平台</a>创建符合当前资质要求的应用，申请 <code>jd.union.open.goods.query</code> 关键词商品查询权限。</li><li>取得 AppKey、AppSecret，确认获批场景 ID 和调用额度。联盟接口可查询的商品范围与京东商城搜索不同。</li></ol>
+    <p class="guide-text">申请时说明家电选购、比价的用途，确认相应场景权限，不要只申请与商品搜索无关的接口。</p>
+    <h3>申请完成后</h3><p class="guide-text">将凭据填写到服务器专用配置文件，重启 API 后页面会自动检测。可先接通一个平台。密钥只保留在服务器，不填入网页、聊天或 GitHub 仓库。</p>
+    <p class="guide-text"><a href="https://github.com/ruyuery/codex/blob/main/DEPLOY.md#家电商品查询接口" target="_blank" rel="noopener noreferrer">打开服务器配置说明 ↗</a></p>
+    <p class="muted">如果暂时无法取得权限，可以继续使用平台搜索链接和手动记录。当前装修清单、计划保存在本浏览器，记得导出留存。</p>
   </dialog>
 </body>
 </html>

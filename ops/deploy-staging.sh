@@ -27,7 +27,7 @@ install -d -m 0755 /var/www/jingkao-staging /opt/jingkao-staging
 install -m 0644 "$release/dist/index.html" "$release/dist/journal.js" "$release/dist/exam-mode.js" /var/www/jingkao-staging/
 install -d -m 0755 /var/www/jingkao-staging/materials
 install -m 0644 "$release/dist/materials/"* /var/www/jingkao-staging/materials/
-install -m 0644 "$release/server/app.py" "$release/server/exam-papers.json" /opt/jingkao-staging/
+install -m 0644 "$release/server/app.py" "$release/server/products.py" "$release/server/exam-papers.json" /opt/jingkao-staging/
 install -m 0644 "$release/server/jingkao-staging.service" /etc/systemd/system/
 install -m 0644 "$release/server/jingkao-staging-nginx.conf" /etc/nginx/sites-available/jingkao-staging
 ln -sfn /etc/nginx/sites-available/jingkao-staging "$site"

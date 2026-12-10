@@ -10,6 +10,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlsplit
+from products import capabilities, parse_search, search_products
 
 DB_PATH = os.environ.get("JINGKAO_DB_PATH", "/var/lib/jingkao/jingkao.sqlite3")
 HOST = os.environ.get("JINGKAO_API_HOST", "127.0.0.1")
@@ -201,6 +203,21 @@ class ApiHandler(BaseHTTPRequestHandler):
         return {"Set-Cookie": cookie}
 
     def do_GET(self):
+        product_path = urlsplit(self.path).path
+        if product_path == "/api/products/status":
+            self.send_json(HTTPStatus.OK, capabilities())
+            return
+        if product_path == "/api/products/search":
+            try:
+                payload = search_products(parse_search(self.path))
+            except ValueError as error:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+                return
+            except OverflowError as error:
+                self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": str(error)}, {"Retry-After": "60"})
+                return
+            self.send_json(HTTPStatus.OK, payload)
+            return
         if self.path == "/api/health":
             self.send_json(HTTPStatus.OK, {"ok": True})
             return

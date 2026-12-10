@@ -223,6 +223,7 @@ function showView(view) {
   $('catalog').hidden = view !== 'catalog';
   $('checklist').hidden = view !== 'list';
   $('planner').hidden = view !== 'plan';
+  $('appliances').hidden = view !== 'appliances';
   history.replaceState(null, '', '#' + view);
 }
 const form = $('item-form');
@@ -519,7 +520,7 @@ function downloadCsv(lines, filename) {
 document.querySelectorAll('[data-view]').forEach(button => { button.onclick = () => showView(button.dataset.view); });
 document.querySelectorAll('.close-item').forEach(button => { button.onclick = () => $('item-dialog').close(); });
 $('add').onclick = () => edit();
-$('browse').onclick = () => { showView('catalog'); $('catalog').scrollIntoView({behavior:'smooth'}); };
+$('browse').onclick = () => { showView('appliances'); $('appliances').scrollIntoView({behavior:'smooth'}); };
 $('search').oninput = event => { filter.query = event.target.value.trim().toLowerCase(); renderCatalog(); };
 $('category').onchange = event => { filter.category = event.target.value; renderCatalog(); };
 $('clear').onclick = () => {
@@ -537,5 +538,16 @@ field('type').onchange = () => {
 form.onsubmit = submit;
 initializePlanner();
 render();
-showView(['plan', 'catalog', 'list'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'plan');
+showView(['appliances', 'plan', 'catalog', 'list'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'appliances');
+bindApplianceSearch({
+  categories:categories.appliance.filter(category => category !== '其他'),
+  onGuide:category => showGuide(applianceItems.find(item => item.category === category)),
+  onAdd:product => {
+    const reference = applianceItems.find(item => item.category === product.category);
+    const source = product.platform === 'jd' ? '京东' : product.platform === 'taobao' ? '淘宝 / 天猫' : '';
+    const note = product.fetchedAt ? source + '接口报价，获取于 ' + new Date(product.fetchedAt).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai'}) + '。以商品页结算价为准。' : '';
+    edit({...reference,id:null,name:product.title?.slice(0,70) || '',price:product.price ?? null,url:product.url || '',
+      model:'',spec:product.shop?.slice(0,100) || '',notes:note,quantity:1});
+  }
+});
 if (storageError) tell('未能读取本机清单。');

@@ -27,6 +27,7 @@ chown -R www-data:www-data "$web_root"
 install -d -o jingkao -g jingkao -m 0750 /var/lib/jingkao
 install -d -m 0755 /opt/jingkao-api
 install -o jingkao -g jingkao -m 0755 "$release_dir/server/app.py" /opt/jingkao-api/app.py
+install -o root -g root -m 0644 "$release_dir/server/products.py" /opt/jingkao-api/products.py
 install -o root -g root -m 0644 "$release_dir/server/exam-papers.json" /opt/jingkao-api/exam-papers.json
 install -o root -g root -m 0644 "$release_dir/server/jingkao-api.service" /etc/systemd/system/jingkao-api.service
 install -o root -g root -m 0644 "$release_dir/server/jingkao-backup.service" /etc/systemd/system/jingkao-backup.service

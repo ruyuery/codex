@@ -11,6 +11,7 @@ Environment=JINGKAO_API_PORT=18081
 Environment=JINGKAO_SESSION_COOKIE=jingkao_staging_session
 Environment=JINGKAO_ENV=staging
 EnvironmentFile=/etc/jingkao-staging.env
+EnvironmentFile=-/etc/jingkao-products.env
 ExecStart=/usr/bin/python3 /opt/jingkao-staging/app.py
 Restart=on-failure
 RestartSec=2

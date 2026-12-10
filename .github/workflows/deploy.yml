@@ -20,6 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check product search adapters offline
+        run: python3 -m unittest discover -s server -p 'test_*.py'
+
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
