@@ -23,7 +23,11 @@ def api(path, method="GET", data=None):
 assert 'id="examMenu"' in request("/")
 assert 'href="/materials/"' in request("/")
 assert 'id="checklist"' in request("/materials/")
+assert 'id="planner"' in request("/materials/")
+assert 'id="guide-dialog"' in request("/materials/")
 assert 'function showCompare' in request("/materials/materials.js?v=1")
+assert 'function renderPlan' in request("/materials/materials.js?v=2")
+assert 'const applianceItems' in request("/materials/selection-data.js?v=1")
 assert '.catalog-grid' in request("/materials/materials.css?v=1")
 for asset in ("room.webp", "collection.webp"):
     with opener.open(ORIGIN + "/materials/" + asset, timeout=10) as response:
